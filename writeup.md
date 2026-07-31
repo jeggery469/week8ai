@@ -15,7 +15,7 @@ This assignment took me about **TODO** hours to do.
 
 ## Task 1: Add more endpoints and validations
 a. Links to relevant commits/issues
-> TODO — push `task-1-endpoints-validation` (local commit `a9c97af`) and open the PR against `main`, then paste the PR link and commit link here.
+> PR: https://github.com/jeggery469/week8ai/pull/1 (branch `task-1-endpoints-validation`, commit `a9c97af`)
 
 b. PR Description
 > **Problem:** The starter's `notes`/`action-items` routers were missing a few basic CRUD operations (no single-item GET for action items, no DELETE for either resource), had no input validation (blank titles/descriptions were accepted), and silently fell back to the default sort order when given an unrecognized `sort` query param instead of telling the caller their request was wrong.
@@ -35,7 +35,7 @@ c. Graphite Diamond generated code review
 
 ## Task 2: Extend extraction logic
 a. Links to relevant commits/issues
-> TODO — push `task-2-extraction-logic` (local commit `1e5e48a`) and open the PR against `main`, then paste the PR link and commit link here.
+> PR: https://github.com/jeggery469/week8ai/pull/2 (branch `task-2-extraction-logic`, commit `1e5e48a`)
 
 b. PR Description
 > **Problem:** `extract_action_items()` only recognized two prefixes (`todo:`, `action:`) and lines ending in `!`. It couldn't detect markdown checkboxes, urgency language, hashtags, or due dates, so it missed a lot of realistic note content.
@@ -55,7 +55,7 @@ c. Graphite Diamond generated code review
 
 ## Task 3: Try adding a new model and relationships
 a. Links to relevant commits/issues
-> TODO — push `task-3-new-model` (local commit `7f8cdda`) and open the PR against `main`, then paste the PR link and commit link here.
+> PR: https://github.com/jeggery469/week8ai/pull/3 (branch `task-3-new-model`, commit `7f8cdda`)
 
 b. PR Description
 > **Problem:** The task asked for a new model with relationships; the app had no concept of organizing notes beyond free-text search.
@@ -75,7 +75,7 @@ c. Graphite Diamond generated code review
 
 ## Task 4: Improve tests for pagination and sorting
 a. Links to relevant commits/issues
-> TODO — push `task-4-pagination-tests` (local commit `1e27591`) and open the PR against `main`, then paste the PR link and commit link here.
+> PR: https://github.com/jeggery469/week8ai/pull/4 (branch `task-4-pagination-tests`, commit `1e27591`)
 
 b. PR Description
 > **Problem:** Pagination and sorting existed on both list endpoints but had almost no test coverage — no check that ascending vs. descending actually flips the order, that `skip`/`limit` slice correctly, or that boundary conditions (over-max `limit`, `skip` past the end) behave sensibly.

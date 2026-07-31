@@ -31,7 +31,7 @@ b. PR Description
 > **Tradeoffs / follow-ups:** Also fixed an unrelated pre-existing Windows-only bug where the sqlite test DB file couldn't be deleted during fixture teardown (`engine.dispose()` was missing before `os.unlink`) — flagging it here since it's an incidental fix, not part of this task's scope.
 
 c. Graphite Diamond generated code review
-> TODO — paste Graphite's review comments here once the PR is open and reviewed.
+> **Unavailable — Graphite account provisioning bug.** Despite completing GitHub authentication (Graphite GitHub App installed on the personal account with "All repositories" access, confirmed working) and enabling the repo in Graphite's Inbox (all 4 PRs visible there), the account's Billing page shows "Team plan — Expired" immediately upon first sign-in, which blocks AI Reviews from running. This was reproduced identically on a second, completely fresh GitHub account (different login, added as a collaborator on this repo), ruling out account-specific history as the cause. Support was contacted; no response in time for submission. See the writeup intro / conversation log for the full troubleshooting trail (GitHub App reinstall, repo-access reconfirmation, plan-selection attempts).
 
 ## Task 2: Extend extraction logic
 a. Links to relevant commits/issues
@@ -51,7 +51,7 @@ b. PR Description
 > **Tradeoffs / follow-ups:** `extract_action_items_detailed()` isn't wired into any endpoint yet — it's a service-layer capability only. A natural follow-up would be a `POST /notes/{id}/extract` endpoint that auto-creates `ActionItem` rows from a note's content.
 
 c. Graphite Diamond generated code review
-> TODO — paste Graphite's review comments here once the PR is open and reviewed.
+> **Unavailable — same Graphite account provisioning bug as Task 1** (see PR #1's writeup entry for the full explanation). Not repeated per-task; the blocker is account-level, not PR-specific.
 
 ## Task 3: Try adding a new model and relationships
 a. Links to relevant commits/issues
@@ -71,7 +71,7 @@ b. PR Description
 > **Tradeoffs / follow-ups:** No endpoint to delete a `Tag` outright (only detach from a note) — orphaned tags with zero notes are left in place, which is fine for this scope but would need a cleanup job or cascade-on-last-detach if tag lifecycle becomes a real concern.
 
 c. Graphite Diamond generated code review
-> TODO — paste Graphite's review comments here once the PR is open and reviewed.
+> **Unavailable — same Graphite account provisioning bug as Task 1** (see PR #1's writeup entry for the full explanation).
 
 ## Task 4: Improve tests for pagination and sorting
 a. Links to relevant commits/issues
@@ -91,20 +91,23 @@ b. PR Description
 > **Tradeoffs / follow-ups:** This branch intentionally tests `main`'s existing silent-fallback sort behavior rather than Task 1's stricter 400-on-invalid-sort validation, since each task branch was cut independently from `main` per the assignment instructions. If Task 1 and Task 4 are merged into the same `main`, the "unknown sort field falls back to default" test will need updating to expect 400 instead.
 
 c. Graphite Diamond generated code review
-> TODO — paste Graphite's review comments here once the PR is open and reviewed.
+> **Unavailable — same Graphite account provisioning bug as Task 1** (see PR #1's writeup entry for the full explanation).
 
-## Brief Reflection 
+## Brief Reflection
+
+**Note on Graphite AI reviews:** despite completing GitHub authentication correctly (confirmed via GitHub's own installation settings) and getting all 4 PRs visible in Graphite's Inbox, the account was stuck in a "Team plan — Expired" billing state that blocked AI Reviews from ever running — reproduced on a second, independent GitHub account as well, which rules out it being specific to one account's history. Support was contacted but didn't respond in time. Parts (b) and (c) below can't be answered as asked since there are no Graphite comments to compare against; TODO: replace with support's resolution if/when it comes through, otherwise leave as documented above.
+
 a. The types of comments you typically made in your manual reviews (e.g., correctness, performance, security, naming, test gaps, API shape, UX, docs).
-> TODO 
+> TODO — draft based on your own review of the 4 diffs; the PR descriptions above capture the main issues addressed (missing CRUD operations/API completeness, input validation gaps, silent-failure-vs-explicit-error behavior, test coverage gaps for pagination/sorting, relationship/data-modeling choices for Task 3) but your own pass may surface more, e.g. naming or documentation nits.
 
-b. A comparison of **your** comments vs. **Graphite’s** AI-generated comments for each PR.
-> TODO
+b. A comparison of **your** comments vs. **Graphite's** AI-generated comments for each PR.
+> N/A this submission — see note above. No Graphite comments were generated.
 
 c. When the AI reviews were better/worse than yours (cite specific examples)
-> TODO
+> N/A this submission — see note above.
 
 d. Your comfort level trusting AI reviews going forward and any heuristics for when to rely on them.
->TODO 
+> TODO — this one's worth answering for real even without Graphite's output this time: e.g. how much you'd trust an AI reviewer for logic bugs vs. style/naming, whether you'd want it as a first pass before a human, or only as a supplement after.
 
 
 

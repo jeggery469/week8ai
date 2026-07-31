@@ -15,43 +15,83 @@ This assignment took me about **TODO** hours to do.
 
 ## Task 1: Add more endpoints and validations
 a. Links to relevant commits/issues
-> TODO
+> TODO — push `task-1-endpoints-validation` (local commit `a9c97af`) and open the PR against `main`, then paste the PR link and commit link here.
 
 b. PR Description
-> TODO
+> **Problem:** The starter's `notes`/`action-items` routers were missing a few basic CRUD operations (no single-item GET for action items, no DELETE for either resource), had no input validation (blank titles/descriptions were accepted), and silently fell back to the default sort order when given an unrecognized `sort` query param instead of telling the caller their request was wrong.
+>
+> **Approach:** Added `GET/DELETE /action-items/{id}` and `DELETE /notes/{id}`. Added Pydantic field validators on `NoteCreate`/`NotePatch`/`ActionItemCreate`/`ActionItemPatch` to reject blank/whitespace-only strings (422). Replaced the silent `hasattr` sort fallback with a shared `resolve_sort()` helper in `db.py` that checks the field against an explicit allow-list and raises `400` for unknown fields; also constrained `skip >= 0` and `limit >= 1`.
+>
+> **Testing performed:**
+> ```bash
+> cd week8 && PYTHONPATH=. pytest -q backend/tests
+> ```
+> 9 passed. New tests: delete-then-404, blank-field rejection (422), invalid-sort-field rejection (400), missing-item GET/DELETE (404).
+>
+> **Tradeoffs / follow-ups:** Also fixed an unrelated pre-existing Windows-only bug where the sqlite test DB file couldn't be deleted during fixture teardown (`engine.dispose()` was missing before `os.unlink`) — flagging it here since it's an incidental fix, not part of this task's scope.
 
 c. Graphite Diamond generated code review
-> TODO
+> TODO — paste Graphite's review comments here once the PR is open and reviewed.
 
 ## Task 2: Extend extraction logic
 a. Links to relevant commits/issues
-> TODO
+> TODO — push `task-2-extraction-logic` (local commit `1e5e48a`) and open the PR against `main`, then paste the PR link and commit link here.
 
 b. PR Description
-> TODO
+> **Problem:** `extract_action_items()` only recognized two prefixes (`todo:`, `action:`) and lines ending in `!`. It couldn't detect markdown checkboxes, urgency language, hashtags, or due dates, so it missed a lot of realistic note content.
+>
+> **Approach:** Extended the prefix list (`fixme:`, `follow-up:`, `next:`), added checkbox parsing (`- [ ]` / `- [x]`, skipping already-checked items), and urgency-keyword detection (`urgent`, `asap`, `important`, `critical`). Kept `extract_action_items()`'s signature/return type (`list[str]`) unchanged for backward compatibility, and added two new functions for richer analysis: `extract_hashtags()` and `extract_action_items_detailed()`, the latter returning per-item `completed`/`priority`/`tags`/`due` metadata.
+>
+> **Testing performed:**
+> ```bash
+> cd week8 && PYTHONPATH=. pytest -q backend/tests
+> ```
+> 7 passed, including the original `test_extract_action_items` (untouched) plus new tests for checkboxes, prefixes/urgency, hashtags, and the detailed extractor's metadata.
+>
+> **Tradeoffs / follow-ups:** `extract_action_items_detailed()` isn't wired into any endpoint yet — it's a service-layer capability only. A natural follow-up would be a `POST /notes/{id}/extract` endpoint that auto-creates `ActionItem` rows from a note's content.
 
 c. Graphite Diamond generated code review
-> TODO
+> TODO — paste Graphite's review comments here once the PR is open and reviewed.
 
 ## Task 3: Try adding a new model and relationships
 a. Links to relevant commits/issues
-> TODO
+> TODO — push `task-3-new-model` (local commit `7f8cdda`) and open the PR against `main`, then paste the PR link and commit link here.
 
 b. PR Description
-> TODO
+> **Problem:** The task asked for a new model with relationships; the app had no concept of organizing notes beyond free-text search.
+>
+> **Approach:** Added a `Tag` model plus a `note_tags` many-to-many association table (with `ON DELETE CASCADE`), and a `Note.tags` relationship (`lazy="selectin"` to avoid N+1 queries on list endpoints). Added `POST/DELETE /notes/{id}/tags` to attach/detach a tag by name (case-insensitive, dedups, auto-creates the tag), `GET /notes/tags` to list all tags, and a `?tag=` filter on `GET /notes/`.
+>
+> **Testing performed:**
+> ```bash
+> cd week8 && PYTHONPATH=. pytest -q backend/tests
+> ```
+> 5 passed, including a new relationship test covering attach/dedup/detach, the tag-filter query, and the 404 path for tagging a nonexistent note.
+>
+> **Tradeoffs / follow-ups:** No endpoint to delete a `Tag` outright (only detach from a note) — orphaned tags with zero notes are left in place, which is fine for this scope but would need a cleanup job or cascade-on-last-detach if tag lifecycle becomes a real concern.
 
 c. Graphite Diamond generated code review
-> TODO
+> TODO — paste Graphite's review comments here once the PR is open and reviewed.
 
 ## Task 4: Improve tests for pagination and sorting
 a. Links to relevant commits/issues
-> TODO
+> TODO — push `task-4-pagination-tests` (local commit `1e27591`) and open the PR against `main`, then paste the PR link and commit link here.
 
 b. PR Description
-> TODO
+> **Problem:** Pagination and sorting existed on both list endpoints but had almost no test coverage — no check that ascending vs. descending actually flips the order, that `skip`/`limit` slice correctly, or that boundary conditions (over-max `limit`, `skip` past the end) behave sensibly.
+>
+> **Approach:** Added `backend/tests/test_pagination_sorting.py` with 11 new tests across notes and action items: default sort order, explicit ascending/descending sort, sorting by a non-timestamp field (`title`), skip+limit slicing, skip-past-end returning an empty list, `limit` over 200 rejected with 422, the `completed` filter combined with pagination, and the current (main-branch) fallback behavior for an unrecognized `sort` value. Added a small `time.sleep(0.01)` between fixture inserts so `created_at`-based ordering assertions aren't flaky when records are created faster than the clock's effective resolution.
+>
+> **Testing performed:**
+> ```bash
+> cd week8 && PYTHONPATH=. pytest -q backend/tests
+> ```
+> 14 passed; ran 3x in a row to confirm no flakiness.
+>
+> **Tradeoffs / follow-ups:** This branch intentionally tests `main`'s existing silent-fallback sort behavior rather than Task 1's stricter 400-on-invalid-sort validation, since each task branch was cut independently from `main` per the assignment instructions. If Task 1 and Task 4 are merged into the same `main`, the "unknown sort field falls back to default" test will need updating to expect 400 instead.
 
 c. Graphite Diamond generated code review
-> TODO
+> TODO — paste Graphite's review comments here once the PR is open and reviewed.
 
 ## Brief Reflection 
 a. The types of comments you typically made in your manual reviews (e.g., correctness, performance, security, naming, test gaps, API shape, UX, docs).

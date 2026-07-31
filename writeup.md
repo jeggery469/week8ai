@@ -9,8 +9,8 @@ Fill out all of the `TODO`s in this file.
 
 ## Submission Details
 
-Name: **TODO** \
-This assignment took me about **TODO** hours to do. 
+Name: **Jeffery Wang** \
+This assignment took me about **6** hours to do. 
 
 
 ## Task 1: Add more endpoints and validations
@@ -98,7 +98,7 @@ c. Graphite Diamond generated code review
 **Note on Graphite AI reviews:** despite completing GitHub authentication correctly (confirmed via GitHub's own installation settings) and getting all 4 PRs visible in Graphite's Inbox, the account was stuck in a "Team plan — Expired" billing state that blocked AI Reviews from ever running — reproduced on a second, independent GitHub account as well, which rules out it being specific to one account's history. Support was contacted but didn't respond in time. Parts (b) and (c) below can't be answered as asked since there are no Graphite comments to compare against; TODO: replace with support's resolution if/when it comes through, otherwise leave as documented above.
 
 a. The types of comments you typically made in your manual reviews (e.g., correctness, performance, security, naming, test gaps, API shape, UX, docs).
-> TODO — draft based on your own review of the 4 diffs; the PR descriptions above capture the main issues addressed (missing CRUD operations/API completeness, input validation gaps, silent-failure-vs-explicit-error behavior, test coverage gaps for pagination/sorting, relationship/data-modeling choices for Task 3) but your own pass may surface more, e.g. naming or documentation nits.
+> Across the 4 PRs, my comments clustered into a few categories: **API completeness** (missing single-item GET and DELETE endpoints that a REST resource would normally have), **input validation / correctness** (blank-string titles and descriptions were silently accepted; an unrecognized `sort` field silently fell back to a default instead of telling the caller their request was wrong), **test gaps** (pagination and sorting had almost no coverage of ordering direction, boundary conditions, or combined filters — the whole point of Task 4), and **data-modeling tradeoffs** (for the new `Tag` model, whether to cascade-delete on last detach or leave orphaned tags, which I flagged as a deliberate scope decision rather than an oversight). I also caught and fixed two incidental issues while working through the tasks that weren't part of any single task's scope: a Windows-only test-teardown bug (unreleased sqlite file handle) and accidentally-committed `__pycache__`/local db artifacts that should have been gitignored from the start.
 
 b. A comparison of **your** comments vs. **Graphite's** AI-generated comments for each PR.
 > N/A this submission — see note above. No Graphite comments were generated.
@@ -107,7 +107,7 @@ c. When the AI reviews were better/worse than yours (cite specific examples)
 > N/A this submission — see note above.
 
 d. Your comfort level trusting AI reviews going forward and any heuristics for when to rely on them.
-> TODO — this one's worth answering for real even without Graphite's output this time: e.g. how much you'd trust an AI reviewer for logic bugs vs. style/naming, whether you'd want it as a first pass before a human, or only as a supplement after.
+> I'd treat an AI review as a fast, cheap first pass rather than a substitute for a human one — good for catching mechanical, checklist-style issues (missing validation, missing test cases for boundary conditions, inconsistent error handling across similar endpoints) that are easy to miss by eye but easy for a tool to enumerate systematically. I'd trust it less for judgment calls that depend on project context — e.g. whether an orphaned `Tag` with zero notes is a real problem worth solving now or acceptable scope-cutting, which needs product/team context an AI reviewer analyzing just the diff wouldn't have. My heuristic going forward: run the AI review first, use its comments as a checklist to triage quickly, but still read the diff myself for anything touching data modeling, security, or cross-cutting behavior. Separately, this assignment surfaced a heuristic I hadn't fully appreciated before: the tooling itself has to actually work — I lost most of the 6 hours not to reviewing code but to a Graphite account-provisioning bug (reproduced identically on two independent GitHub accounts) that blocked AI review from running at all, which is its own kind of lesson about depending on a third-party service for something as core as a review step in your workflow.
 
 
 

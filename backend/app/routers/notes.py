@@ -5,8 +5,8 @@ from sqlalchemy import asc, desc, select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Note
-from ..schemas import NoteCreate, NotePatch, NoteRead
+from ..models import Note, Tag
+from ..schemas import NoteCreate, NotePatch, NoteRead, TagCreate, TagRead
 
 router = APIRouter(prefix="/notes", tags=["notes"])
 
@@ -15,6 +15,7 @@ router = APIRouter(prefix="/notes", tags=["notes"])
 def list_notes(
     db: Session = Depends(get_db),
     q: Optional[str] = None,
+    tag: Optional[str] = None,
     skip: int = 0,
     limit: int = Query(50, le=200),
     sort: str = Query("-created_at", description="Sort by field, prefix with - for desc"),
@@ -22,6 +23,8 @@ def list_notes(
     stmt = select(Note)
     if q:
         stmt = stmt.where((Note.title.contains(q)) | (Note.content.contains(q)))
+    if tag:
+        stmt = stmt.join(Note.tags).where(Tag.name == tag.lower())
 
     sort_field = sort.lstrip("-")
     order_fn = desc if sort.startswith("-") else asc
@@ -30,7 +33,7 @@ def list_notes(
     else:
         stmt = stmt.order_by(desc(Note.created_at))
 
-    rows = db.execute(stmt.offset(skip).limit(limit)).scalars().all()
+    rows = db.execute(stmt.offset(skip).limit(limit)).scalars().unique().all()
     return [NoteRead.model_validate(row) for row in rows]
 
 
@@ -41,6 +44,12 @@ def create_note(payload: NoteCreate, db: Session = Depends(get_db)) -> NoteRead:
     db.flush()
     db.refresh(note)
     return NoteRead.model_validate(note)
+
+
+@router.get("/tags", response_model=list[TagRead])
+def list_tags(db: Session = Depends(get_db)) -> list[TagRead]:
+    rows = db.execute(select(Tag).order_by(Tag.name)).scalars().all()
+    return [TagRead.model_validate(row) for row in rows]
 
 
 @router.patch("/{note_id}", response_model=NoteRead)
@@ -66,3 +75,40 @@ def get_note(note_id: int, db: Session = Depends(get_db)) -> NoteRead:
     return NoteRead.model_validate(note)
 
 
+@router.post("/{note_id}/tags", response_model=NoteRead, status_code=201)
+def add_tag(note_id: int, payload: TagCreate, db: Session = Depends(get_db)) -> NoteRead:
+    note = db.get(Note, note_id)
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    name = payload.name.strip().lower()
+    tag = db.execute(select(Tag).where(Tag.name == name)).scalar_one_or_none()
+    if tag is None:
+        tag = Tag(name=name)
+        db.add(tag)
+        db.flush()
+
+    if tag not in note.tags:
+        note.tags.append(tag)
+        db.add(note)
+        db.flush()
+    db.refresh(note)
+    return NoteRead.model_validate(note)
+
+
+@router.delete("/{note_id}/tags/{tag_name}", response_model=NoteRead)
+def remove_tag(note_id: int, tag_name: str, db: Session = Depends(get_db)) -> NoteRead:
+    note = db.get(Note, note_id)
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    name = tag_name.strip().lower()
+    tag = next((t for t in note.tags if t.name == name), None)
+    if tag is None:
+        raise HTTPException(status_code=404, detail="Tag not attached to note")
+
+    note.tags.remove(tag)
+    db.add(note)
+    db.flush()
+    db.refresh(note)
+    return NoteRead.model_validate(note)

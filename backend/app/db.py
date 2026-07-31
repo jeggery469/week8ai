@@ -2,9 +2,11 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from fastapi import HTTPException
+from sqlalchemy import UnaryExpression, asc, create_engine, desc, text
 from sqlalchemy.orm import Session, sessionmaker
 
 load_dotenv()
@@ -40,6 +42,17 @@ def get_session() -> Iterator[Session]:
         session.close()
 
 
+def resolve_sort(model: type[Any], sort: str, allowed_fields: set[str]) -> UnaryExpression:
+    field = sort.lstrip("-")
+    if field not in allowed_fields:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid sort field '{field}'. Allowed: {sorted(allowed_fields)}",
+        )
+    order_fn = desc if sort.startswith("-") else asc
+    return order_fn(getattr(model, field))
+
+
 def apply_seed_if_needed() -> None:
     db_path = Path(DEFAULT_DB_PATH)
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,5 +67,3 @@ def apply_seed_if_needed() -> None:
             if sql.strip():
                 for statement in [s.strip() for s in sql.split(";") if s.strip()]:
                     conn.execute(text(statement))
-
-

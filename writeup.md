@@ -15,7 +15,7 @@ This assignment took me about **6** hours to do.
 
 ## Task 1: Add more endpoints and validations
 a. Links to relevant commits/issues
-> PR: https://github.com/jeggery469/week8ai/pull/1 (branch `task-1-endpoints-validation`, commit `a9c97af`)
+> PR: https://github.com/Jwang2536/week8ai/pull/1 (branch `task-1-endpoints-validation`, commit `a9c97af`)
 
 b. PR Description
 > **Problem:** The app was missing some basic stuff. You couldn't get one single action item by itself, and you couldn't delete a note or an action item. Also, you could save a note with a blank title, which shouldn't be allowed. And if you typed a sort option that wasn't real, the app just quietly ignored it instead of telling you it was wrong.
@@ -29,7 +29,7 @@ c. Graphite Diamond generated code review
 
 ## Task 2: Extend extraction logic
 a. Links to relevant commits/issues
-> PR: https://github.com/jeggery469/week8ai/pull/2 (branch `task-2-extraction-logic`, commit `1e5e48a`)
+> PR: https://github.com/Jwang2536/week8ai/pull/2 (branch `task-2-extraction-logic`, commit `1e5e48a`)
 
 b. PR Description
 > **Problem:** The code that finds action items in your notes could only find two kinds of lines: ones starting with "todo:" or "action:", or ones ending with "!". It missed a lot of other stuff, like checklists or urgent-sounding notes.
@@ -43,7 +43,7 @@ c. Graphite Diamond generated code review
 
 ## Task 3: Try adding a new model and relationships
 a. Links to relevant commits/issues
-> PR: https://github.com/jeggery469/week8ai/pull/3 (branch `task-3-new-model`, commit `7f8cdda`)
+> PR: https://github.com/Jwang2536/week8ai/pull/3 (branch `task-3-new-model`, commit `7f8cdda`)
 
 b. PR Description
 > **Problem:** The app didn't have any way to organize notes besides searching for text.
@@ -57,7 +57,7 @@ c. Graphite Diamond generated code review
 
 ## Task 4: Improve tests for pagination and sorting
 a. Links to relevant commits/issues
-> PR: https://github.com/jeggery469/week8ai/pull/4 (branch `task-4-pagination-tests`, commit `1e27591`)
+> PR: https://github.com/Jwang2536/week8ai/pull/4 (branch `task-4-pagination-tests`, commit `1e27591`)
 
 b. PR Description
 > **Problem:** The app already let you sort and page through notes and action items, but almost none of that was actually tested. Nobody had checked that sorting backwards really works, or that asking for too many items gives an error, and stuff like that.

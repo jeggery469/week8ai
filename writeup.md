@@ -22,12 +22,6 @@ b. PR Description
 >
 > **What I did:** I added the missing "get one" and "delete" endpoints. I made blank titles and descriptions get rejected with an error instead of being saved. I also made bad sort options give a real error message instead of silently doing the wrong thing.
 >
-> **Testing:**
-> ```bash
-> cd week8 && PYTHONPATH=. pytest -q backend/tests
-> ```
-> All 9 tests passed. I added new tests for deleting things, rejecting blank fields, and rejecting bad sort options.
->
 > **Extra notes:** I also fixed a small unrelated bug where tests couldn't clean up a database file on Windows.
 
 c. Graphite Diamond generated code review
@@ -41,12 +35,6 @@ b. PR Description
 > **Problem:** The code that finds action items in your notes could only find two kinds of lines: ones starting with "todo:" or "action:", or ones ending with "!". It missed a lot of other stuff, like checklists or urgent-sounding notes.
 >
 > **What I did:** I taught it to also recognize more prefixes like "fixme:" and "next:", checklist boxes like "- [ ]", and words like "urgent" or "asap". I made sure the old function still works exactly the same way as before, and I added two new helper functions that give even more detail (like whether something is done, how urgent it is, and any hashtags).
->
-> **Testing:**
-> ```bash
-> cd week8 && PYTHONPATH=. pytest -q backend/tests
-> ```
-> All 7 tests passed, including the original test plus new ones I added.
 >
 > **Extra notes:** The fancier new function isn't hooked up to any button/endpoint yet — that could be a fun thing to add later.
 
@@ -62,12 +50,6 @@ b. PR Description
 >
 > **What I did:** I added a new `Tag` model, so a note can now have multiple tags and a tag can be on multiple notes. I added ways to add a tag to a note, remove a tag from a note, see all tags, and filter notes by tag.
 >
-> **Testing:**
-> ```bash
-> cd week8 && PYTHONPATH=. pytest -q backend/tests
-> ```
-> All 5 tests passed, including a test that adds and removes tags and checks the tag filter works.
->
 > **Extra notes:** There's no way to delete a tag completely yet — you can only remove it from a note. So a tag with zero notes just sits there unused. That felt okay to leave for now.
 
 c. Graphite Diamond generated code review
@@ -81,12 +63,6 @@ b. PR Description
 > **Problem:** The app already let you sort and page through notes and action items, but almost none of that was actually tested. Nobody had checked that sorting backwards really works, or that asking for too many items gives an error, and stuff like that.
 >
 > **What I did:** I wrote 11 new tests that check sorting (both directions, and by different fields), paging through results, asking for too many items at once, asking past the end of the list, and combining filters with paging.
->
-> **Testing:**
-> ```bash
-> cd week8 && PYTHONPATH=. pytest -q backend/tests
-> ```
-> All 14 tests passed. I ran them 3 times in a row to make sure they weren't flaky.
 >
 > **Extra notes:** This branch was made separately from Task 1's branch, so it tests the app's current (looser) behavior for bad sort values, not Task 1's stricter version. If the two get combined later, one test would need a small update.
 
